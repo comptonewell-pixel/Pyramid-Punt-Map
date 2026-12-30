@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Punt & Ta-Netjer Digital Epigraphic Archive</title>
+  <!-- Open Graph tags for clean Facebook & Social Media link previews -->
+  <meta property="og:title" content="Punt & Ta-Netjer: Interactive Egyptological Archive" />
+  <meta property="og:description" content="Searchable epigraphic database joining the Palermo Stone, Cairo & Petrie Fragments, Giza Mastaba G7130-7140, Sahure's Abusir Fleet, Amenemhat IV's Cargo Box, Deir el-Bahri, Papyrus Harris I, and Punt Cartouches." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --surface: #fffdf9;
+      --ink: #241d15;
+      --muted: #665847;
+      --accent: #9c6615;
+      --accent-dark: #6e450a;
+      --lapis: #1d4e78;
+      --border: #dfd3be;
+      --tag-bg: #efe5d1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 2.5rem;
+    }
+    header {
+      background: linear-gradient(135deg, #2b2116 0%, #463420 100%);
+      color: #fdf8ee;
+      padding: 1.35rem 1rem;
+      border-bottom: 4px solid var(--accent);
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+    header h1 {
+      font-size: 1.4rem;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.25rem;
+    }
+    header p {
+      font-size: 0.9rem;
+      color: #dfd2bc;
+    }
+    .controls {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .search-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+    input[type="search"], select {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    input[type="search"] { flex: 1 1 250px; }
+    select { flex: 0 1 200px; }
+    .tabs {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-dark);
+    }
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 0.9rem 0;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .btn-group {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      background: var(--lapis);
+      color: #fff;
+      border: none;
+      padding: 0.38rem 0.75rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .action-btn.secondary {
+      background: var(--accent-dark);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.75rem;
+    }
+    .badge {
+      background: var(--tag-bg);
+      color: var(--accent-dark);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .accession {
+      color: var(--lapis);
+      font-weight: 600;
+      text-align: right;
+    }
+    .card h2 {
+      font-size: 1.06rem;
+      margin-bottom: 0.4rem;
+      color: var(--ink);
+    }
+    .plate-slot {
+      background: #efe7d6;
+      border: 1px dashed #c4b293;
+      border-radius: 6px;
+      padding: 0.65rem;
+      margin-bottom: 0.6rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .plate-slot img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      display: block;
+      margin: 0 auto 0.35rem auto;
+    }
+    .hieroglyph-box {
+      background: #f9f4ea;
+      border-left: 3px solid var(--accent);
+      padding: 0.5rem 0.65rem;
+      margin: 0.5rem 0;
+      font-size: 0.85rem;
+    }
+    .hiero-script {
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+    .translit {
+      font-style: italic;
+      color: var(--accent-dark);
+      font-weight: 600;
+      display: block;
+    }
+    .card p {
+      font-size: 0.88rem;
+      color: #3a3024;
+      margin-bottom: 0.65rem;
+    }
+    .meta-footer {
+      border-top: 1px dashed var(--border);
+      padding-top: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .detail-btn {
+      background: none;
+      border: 1px solid var(--accent);
+      color: var(--accent-dark);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .detail-btn:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+    .cartouche-ring {
+      display: inline-block;
+      border: 2px solid var(--accent-dark);
+      border-right: 4px solid var(--accent-dark);
+      border-radius: 14px;
+      padding: 0.15rem 0.65rem;
+      background: #fff;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+    }
+    dialog {
+      max-width: 640px;
+      width: 92%;
+      margin: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    }
+    dialog::backdrop {
+      background: rgba(24, 18, 12, 0.6);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+    .close-modal {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .modal-body p {
+      margin-bottom: 0.75rem;
+      font-size: 0.92rem;
+    }
+    code.embed-snippet {
+      display: block;
+      background: #2b2116;
+      color: #fdf8ee;
+      padding: 0.65rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Punt &amp; Ta-Netjer Epigraphic Research Archive</h1>
+    <p>Royal Annals Joins, Old–New Kingdom Reliefs, Mersa Gawasis Cargo Boxes &amp; Punt Cartouches</p>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="container">
+    <div class="search-row">
+      <input type="search" id="searchInput" placeholder="Search monuments, pharaohs, accession IDs, hieroglyphs (e.g. Sahure, JdE 44859, Pwnt)..." aria-label="Search archive" />
+      <select id="dynastyFilter" aria-label="Filter by Dynasty">
+        <option value="ALL">All Dynasties / Eras</option>
+        <option value="Dynasty 4">Dynasty 4 (Old Kingdom)</option>
+        <option value="Dynasty 5">Dynasty 5 (Old Kingdom)</option>
+        <option value="Dynasty 12">Dynasty 12 (Middle Kingdom)</option>
+        <option value="Dynasty 18">Dynasty 18 (New Kingdom)</option>
+        <option value="Dynasty 20">Dynasty 20 (New Kingdom)</option>
+      </select>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-cat="ALL">All Plates (16)</button>
+      <button class="tab-btn" data-cat="annals">Royal Annals Joins</button>
+      <button class="tab-btn" data-cat="reliefs">Monumental Reliefs &amp; Cargo</button>
+      <button class="tab-btn" data-cat="texts">Expedition Texts</button>
+      <button class="tab-btn" data-cat="cartouches">Punt &amp; Ta-Netjer Cartouches</button>
+    </div>
+  </div>
+</div>
+
+<main class="container">
+  <div class="stats-bar">
+    <span id="resultCount">Showing 16 records</span>
+    <div class="btn-group">
+      <button class="action-btn secondary" id="embedHelpBtn">Facebook / Iframe Embed Code</button>
+      <button class="action-btn" id="copyLinkBtn">Copy Share URL</button>
+    </div>
+  </div>
+  <div class="grid" id="cardsGrid"></div>
+</main>
+
+<dialog id="detailModal">
+  <div class="modal-header">
+    <div>
+      <span class="badge" id="modalBadge"></span>
+      <h2 id="modalTitle" style="margin-top:0.35rem;"></h2>
+    </div>
+    <button class="close-modal" id="closeModalBtn">Close</button>
+  </div>
+  <div class="modal-body" id="modalBody"></div>
+</dialog>
+
+<script>
+  const ARCHIVE_DATA = [
+    {
+      id: "palermo",
+      category: "annals",
+      dynasty: "Dynasty 5",
+      isCartouche: false,
+      title: "Palermo Stone (Main Slab)",
+      accession: "Salinas Museum, Palermo Inv. 1028",
+      imagePath: "images/palermo-stone.jpg",
+      imageCaption: "Plate 1A: Palermo Stone Recto & Verso (Salinas Archaeological Museum)",
+      hiero: "𓊪𓏲𓈖𓏏𓈉 — 𓂝𓈖𓏏𓅱𓈒𓈒𓈒",
+      translit: "Pwnt / ꜥntyw (Myrrh tribute)",
+      summary: "Largest surviving basalt fragment of the Old Kingdom Royal Annals. Recto Register 6 records King Sahure's expedition returning from Punt with 80,000 measures of myrrh, electrum, and malachite.",
+      fullNote: "Join Position: Central-right core of the Royal Annals stela. Aligns horizontally across Predynastic through Fifth Dynasty year-compartments with Cairo Fragment 1 to the west and Petrie UC 15508 below.",
+      location: "Palermo, Italy | Black Basalt (43.5 × 25 cm)"
+    },
+    {
+      id: "cairo1",
+      category: "annals",
+      dynasty: "Dynasty 5",
+      isCartouche: false,
+      title: "Cairo Fragment 1 (CF1)",
+      accession: "Egyptian Museum Cairo JdE 44859",
+      imagePath: "images/cairo-fragment-1.jpg",
+      imageCaption: "Plate 1B: Cairo Fragment 1 (JdE 44859) Royal Annals Join",
+      hiero: "𓇓𓏏𓆤 𓋴𓇳𓄤𓆑𓂋",
+      translit: "Nswt-bity Snfrw (Sneferu)",
+      summary: "Second largest Royal Annals slab, aligning to the left of the Palermo Stone across shared Predynastic and Early Dynastic–Fifth Dynasty registers.",
+      fullNote: "Join Position: Left/west wing of the reconstructed Royal Annals tablet (Wilkinson 2000; Schäfer 1902). Preserves fourth-dynasty cedar shipbuilding and Red Sea/Sinai resource entries.",
+      location: "Cairo, Egypt | Black Basalt (42 × 26 cm)"
+    },
+    {
+      id: "cairo2_5",
+      category: "annals",
+      dynasty: "Dynasty 5",
+      isCartouche: false,
+      title: "Cairo Fragments 2–5 (CF2–CF5)",
+      accession: "Cairo JdE 39735, 39734, 44860, 18220",
+      imagePath: "images/cairo-fragments-2-5.jpg",
+      imageCaption: "Plate 1C: Auxiliary Royal Annals Fragments CF2–CF5",
+      hiero: "𓆳 𓈖 𓇓𓏏",
+      translit: "rnpt n nswt (Regnal Year Annals)",
+      summary: "Four auxiliary basalt fragments preserving Fourth Dynasty annals of Khufu and Khafre (CF2–CF4) and First Dynasty king lists (CF5), completing the reconstruction grid.",
+      fullNote: "Join Position: CF2–CF4 sit in the lower-left Fourth Dynasty registers beneath CF1; CF5 aligns along the upper First Dynasty register band.",
+      location: "Cairo, Egypt | Excavated near Memphis"
+    },
+    {
+      id: "petrie",
+      category: "annals",
+      dynasty: "Dynasty 5",
+      isCartouche: false,
+      title: "Petrie Fragment (London Slab)",
+      accession: "Petrie Museum UC 15508",
+      imagePath: "images/petrie-uc15508.jpg",
+      imageCaption: "Plate 1D: Petrie Museum Fragment UC 15508",
+      hiero: "𓂋𓈖𓊪𓏏 𓇳",
+      translit: "ḥꜣt-sp (Regnal Counting)",
+      summary: "Small dark basalt fragment acquired by W.M.F. Petrie, joining the lower registers of the Royal Annals grid beneath the Palermo Stone sequence.",
+      fullNote: "Join Position: Lower right/central sector beneath the Palermo Stone, preserving Fourth–Fifth Dynasty biennial cattle-count year compartments.",
+      location: "London, UK | Black Basalt (11.5 × 8.5 cm)"
+    },
+    {
+      id: "g7130",
+      category: "reliefs",
+      dynasty: "Dynasty 4",
+      isCartouche: false,
+      title: "Mastaba G 7130–7140 (Khufukhaf I)",
+      accession: "Giza East Field / MFA Boston 34.60",
+      imagePath: "images/mastaba-g7130-7140.jpg",
+      imageCaption: "Plate 2: Mastaba G 7130–7140 Chapel Reliefs, Giza",
+      hiero: "𓋹 𓅱𓇥𓄿 𓋴𓈖𓃀",
+      translit: "Ḥm-nṯr Ḫwfw (Priest of Khufu)",
+      summary: "Double mastaba of Prince Khufukhaf I and Nefertkau east of the Great Pyramid, featuring Fourth Dynasty chapel reliefs of exotic trade goods, leopard skins, and royal offering lists.",
+      fullNote: "Iconographic Context: Early Old Kingdom elite tomb reliefs documenting long-distance luxury imports (panther/leopard pelts, aromatics, and foreign attendants) entering Memphis during Khufu's reign.",
+      location: "Giza Plateau, Egypt | Limestone Chapel"
+    },
+    {
+      id: "sahure",
+      category: "reliefs",
+      dynasty: "Dynasty 5",
+      isCartouche: false,
+      title: "King Sahure's Punt Fleet Reliefs",
+      accession: "Neues Museum Berlin ÄM 21782–21785 / Cairo SCA",
+      imagePath: "images/sahure-abusir-punt.jpg",
+      imageCaption: "Plate 3: Sahure's Seagoing Punt Expedition Reliefs, Abusir",
+      hiero: "𓇳𓃃𓅱 𓊪𓏲𓈖𓏏𓈉",
+      translit: "Sꜣḥw-Rꜥ — Pwnt",
+      summary: "Earliest known monumental depictions of Egyptian seagoing ships returning from Punt with live myrrh trees, baboons, Puntite chieftains, and royal family celebrations.",
+      fullNote: "Archaeological Note: Recovered from both Ludwig Borchardt's early 20th-century excavations (Berlin) and Zahi Hawass/Tarek El-Awady's causeway excavations at Abusir.",
+      location: "Abusir Mortuary Temple & Causeway"
+    },
+    {
+      id: "amenemhat4",
+      category: "reliefs",
+      dynasty: "Dynasty 12",
+      isCartouche: false,
+      title: "Amenemhat IV 'Wonders of Punt' Box",
+      accession: "Mersa/Wadi Gawasis Cave 6 (Box 2)",
+      imagePath: "images/amenemhat-iv-box.jpg",
+      imageCaption: "Plate 4: Amenemhat IV Year 8 'Wonders of Punt' Cargo Box",
+      hiero: "𓃀𓇋𓄿𓅱 𓈖𓏲 𓊪𓏲𓈖𓏏𓈉",
+      translit: "biꜣw nw Pwnt (Wonders of Punt)",
+      summary: "Cedar cargo box lid and side panel inscribed with Year 8 of King Maakherure (Amenemhat IV), documenting sealed shipments returned via the Red Sea port of Saww.",
+      fullNote: "Epigraphic Text: 'Year 8 under the Majesty of the King of Upper and Lower Egypt, Maakherure, given life forever: Wonders of Punt (biꜣw nw Pwnt).' Excavated by Bard & Fattovich.",
+      location: "Mersa Gawasis, Red Sea Coast"
+    },
+    {
+      id: "hatshepsut",
+      category: "texts",
+      dynasty: "Dynasty 18",
+      isCartouche: false,
+      title: "Hatshepsut's Deir el-Bahri Punt Colonnade",
+      accession: "Urk. IV 324–345 (Southern Middle Colonnade)",
+      imagePath: "images/hatshepsut-punt-relief.jpg",
+      imageCaption: "Plate 5A: Hatshepsut's Fleet Loading Myrrh Trees at Punt",
+      hiero: "𓋴𓈎𓂧𓅱𓏏𓊛 𓅓 𓇅𓅨𓈘 𓊪𓏲𓈖𓏏𓈉",
+      translit: "sqdwt m Wꜣḏ-wr šsp tp wꜣt nfrt r Tꜣ-nṯr",
+      summary: "Translation: 'Sailing on the Great Green (Red Sea), taking the goodly way to Ta-Netjer, making landfall in peace at Punt.' Records Chief Parehu, Queen Ati, and 31 live myrrh trees.",
+      fullNote: "Full Excerpt (Urk. IV 324–329): 'Loading the cargo ships heavily with wonders of the land of Punt: all goodly fragrant woods of Ta-Netjer, heaps of myrrh resin, fresh myrrh trees, ebony, pure ivory, green gold of Emu, cinnamon wood, eye-cosmetic, baboons, monkeys, hounds, and skins of the southern panther.'",
+      location: "Deir el-Bahri, Western Thebes"
+    },
+    {
+      id: "harris",
+      category: "texts",
+      dynasty: "Dynasty 20",
+      isCartouche: false,
+      title: "Ramesses III — Papyrus Harris I",
+      accession: "British Museum EA 9999 (Pl. 77.8–78.1)",
+      imagePath: "images/papyrus-harris-i.jpg",
+      imageCaption: "Plate 5B: Great Harris Papyrus (EA 9999), Ramesses III Punt Account",
+      hiero: "𓈎𓂧𓏏𓊛 𓄤𓏏 𓂋 𓊪𓏲𓈖𓏏𓈉",
+      translit: "qd.i n.k ꜥḥꜥw ꜥꜣw ... r Tꜣ-nṯr",
+      summary: "Translation: 'I built for you great transport ships equipped with archers to reach the lands of Punt, returning safely to Coptos laden with all the wonders of Ta-Netjer.'",
+      fullNote: "Full Excerpt (P. Harris I, 77.8–78.1): 'They arrived safely at the desert-edge of Coptos; they moored in peace, bearing the goods they had brought. They were loaded in travel-overland upon donkeys and upon men, and reloaded into river-vessels upon the Nile at the harbor of Coptos.'",
+      location: "Medinet Habu / British Museum, London"
+    },
+    {
+      id: "cart_punt",
+      category: "cartouches",
+      dynasty: "Dynasty 5",
+      isCartouche: true,
+      title: "Toponym Orthography: Pwnt (Punt)",
+      accession: "Gardiner Sign List: Q3-G43-N35-X1-N25",
+      imagePath: "images/glyph-pwnt.jpg",
+      imageCaption: "Plate 6A: Hieroglyphic Orthography of Pwnt",
+      hiero: "𓊪 𓏲 𓈖 𓏏 𓈉",
+      translit: "p (Q3) + w (G43) + n (N35) + t (X1) + Foreign Hill-Country (N25)",
+      summary: "Phonetic spelling of Punt followed by the three-peaked foreign-land determinative (N25), marking Punt as a distinct non-Egyptian highland/coastal polity.",
+      fullNote: "Epigraphic Note: Unlike Egyptian nomes (determined by N24), Pwnt consistently takes the three-peaked desert/mountain determinative (N25) without a throw-stick, indicating a respected trading partner rather than a hostile enemy.",
+      location: "Standard Old–New Kingdom Orthography"
+    },
+    {
+      id: "cart_tanetjer",
+      category: "cartouches",
+      dynasty: "Dynasty 18",
+      isCartouche: true,
+      title: "Toponym Orthography: Ta-Netjer (God's Land)",
+      accession: "Gardiner Sign List: N16-R8-N25",
+      imagePath: "images/glyph-tanetjer.jpg",
+      imageCaption: "Plate 6B: Hieroglyphic Orthography of Ta-Netjer",
+      hiero: "𓇾 𓊹 𓈉",
+      translit: "Tꜣ (N16, flat land) + nṯr (R8, divine standard) + Foreign Land (N25)",
+      summary: "Combines flat alluvial land (N16) with the sacred flagstaff of divinity (R8), designating the aromatic resin-producing regions of the southern Red Sea and Horn of Africa.",
+      fullNote: "Epigraphic Note: In Punt expedition texts, Ta-Netjer denotes the broader sacred eastern/southern liturgical hinterland encompassing Punt's incense terraces.",
+      location: "Deir el-Bahri & Temple Inscriptions"
+    },
+    {
+      id: "cart_khufu",
+      category: "cartouches",
+      dynasty: "Dynasty 4",
+      isCartouche: true,
+      title: "Royal Cartouche: Khufu (Mastaba G 7130–7140)",
+      accession: "Giza East Field / Cairo Fragment 2",
+      imagePath: "images/cartouche-khufu.jpg",
+      imageCaption: "Plate 6C: Cartouche of Khufu",
+      hiero: "𓐍 𓆑 𓅱",
+      translit: "Ḫwfw ('Khnum protects me')",
+      summary: "Fourth Dynasty royal cartouche attested on Cairo Fragment 2 and in Prince Khufukhaf I's Mastaba G 7130–7140 alongside early Red Sea/Punt luxury imports.",
+      fullNote: "Dynastic Association: Links the Giza royal family reliefs of Mastaba G 7130–7140 to early Old Kingdom Red Sea maritime logistics (Wadi el-Jarf).",
+      location: "Fourth Dynasty Royal Titulary"
+    },
+    {
+      id: "cart_sahure",
+      category: "cartouches",
+      dynasty: "Dynasty 5",
+      isCartouche: true,
+      title: "Royal Cartouche: Sahure (Abusir & Palermo Stone)",
+      accession: "Palermo Inv. 1028 & Berlin ÄM 21782",
+      imagePath: "images/cartouche-sahure.jpg",
+      imageCaption: "Plate 6D: Cartouche of Sahure",
+      hiero: "𓇳 𓃃 𓅱",
+      translit: "Sꜣḥw-Rꜥ ('He who is close to Re')",
+      summary: "Paired directly with the earliest surviving visual reliefs of Punt ships at Abusir and the 80,000-measure myrrh entry on the Palermo Stone.",
+      fullNote: "Dynastic Association: First pharaoh whose Punt expedition is attested simultaneously in royal annalistic stone records and monumental temple reliefs.",
+      location: "Fifth Dynasty Royal Titulary"
+    },
+    {
+      id: "cart_amenemhat",
+      category: "cartouches",
+      dynasty: "Dynasty 12",
+      isCartouche: true,
+      title: "Royal Cartouche: Maakherure (Amenemhat IV)",
+      accession: "Mersa Gawasis Box 2 Inscription",
+      imagePath: "images/cartouche-amenemhat4.jpg",
+      imageCaption: "Plate 6E: Cartouche of Maakherure (Amenemhat IV)",
+      hiero: "𓇳 𓐙 𓊤 𓅱",
+      translit: "Mꜣꜥ-ḫrw-Rꜥ ('True of Voice is Re')",
+      summary: "Prenomen cartouche painted on the Mersa Gawasis wooden cargo box containing 'Wonders of Punt' (biꜣw nw Pwnt).",
+      fullNote: "Dynastic Association: Confirms active state-sponsored Punt voyages at the close of the Twelfth Dynasty.",
+      location: "Twelfth Dynasty Royal Titulary"
+    },
+    {
+      id: "cart_hatshepsut",
+      category: "cartouches",
+      dynasty: "Dynasty 18",
+      isCartouche: true,
+      title: "Royal Cartouche: Maatkare (Hatshepsut)",
+      accession: "Deir el-Bahri Punt Colonnade",
+      imagePath: "images/cartouche-hatshepsut.jpg",
+      imageCaption: "Plate 6F: Cartouche of Maatkare (Hatshepsut)",
+      hiero: "𓇳 𓁦 𓂓",
+      translit: "Mꜣꜥt-kꜣ-Rꜥ ('Truth is the Ka of Re')",
+      summary: "Prenomen cartouche repeated across the Punt temple reliefs dedicating the incense terraces of Deir el-Bahri to Amun-Re, Lord of Ta-Netjer.",
+      fullNote: "Dynastic Association: Accompanies the most detailed narrative and botanical relief cycle of Punt in Egyptian history.",
+      location: "Eighteenth Dynasty Royal Titulary"
+    },
+    {
+      id: "cart_ramesses3",
+      category: "cartouches",
+      dynasty: "Dynasty 20",
+      isCartouche: true,
+      title: "Royal Cartouche: Usermaatre-Meryamun (Ramesses III)",
+      accession: "Papyrus Harris I (BM EA 9999)",
+      imagePath: "images/cartouche-ramesses3.jpg",
+      imageCaption: "Plate 6G: Cartouche of Usermaatre-Meryamun (Ramesses III)",
+      hiero: "𓇳 𓄊 𓁦 𓇋 𓏠 𓈖 𓌸",
+      translit: "Wsr-Mꜣꜥt-Rꜥ Mry-Imn ('Strong is the Maat of Re, Beloved of Amun')",
+      summary: "Prenomen cartouche heading the Great Harris Papyrus account of Red Sea naval fleets sailing to Punt and offloading at Coptos.",
+      fullNote: "Dynastic Association: Represents the latest major New Kingdom state expedition to Punt and Ta-Netjer.",
+      location: "Twentieth Dynasty Royal Titulary"
+    }
+  ];
+
+  let activeCat = "ALL";
+  const grid = document.getElementById("cardsGrid");
+  const searchInput = document.getElementById("searchInput");
+  const dynastyFilter = document.getElementById("dynastyFilter");
+  const resultCount = document.getElementById("resultCount");
+  const detailModal = document.getElementById("detailModal");
+  const modalBadge = document.getElementById("modalBadge");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalBody = document.getElementById("modalBody");
+
+  function openItemModal(id) {
+    const item = ARCHIVE_DATA.find(x => x.id === id);
+    if (!item) return;
+    modalBadge.textContent = `${item.dynasty} • ${item.accession}`;
+    modalTitle.textContent = item.title;
+    modalBody.innerHTML = `
+      <div class="hieroglyph-box">
+        <span class="${item.isCartouche ? 'cartouche-ring hiero-script' : 'hiero-script'}">${item.hiero}</span>
+        <span class="translit">${item.translit}</span>
+      </div>
+      <p><strong>Summary:</strong> ${item.summary}</p>
+      <p><strong>Epigraphic &amp; Archaeological Context:</strong> ${item.fullNote}</p>
+      <p><strong>Repository / Provenance:</strong> ${item.location}</p>
+      <p style="font-size:0.8rem;color:#665847;"><strong>Local Image Slot Path:</strong> <code>${item.imagePath}</code> (Place your high-res plate photo in an <code>images/</code> folder beside <code>index.html</code> to display automatically.)</p>
+    `;
+    detailModal.showModal();
+  }
+
+  function renderCards() {
+    const q = searchInput.value.trim().toLowerCase();
+    const dyn = dynastyFilter.value;
+
+    const filtered = ARCHIVE_DATA.filter(item => {
+      const catMatch = activeCat === "ALL" || item.category === activeCat;
+      const dynMatch = dyn === "ALL" || item.dynasty === dyn;
+      const textBlob = `${item.title} ${item.accession} ${item.translit} ${item.summary} ${item.fullNote} ${item.location} ${item.dynasty}`.toLowerCase();
+      const searchMatch = !q || textBlob.includes(q);
+      return catMatch && dynMatch && searchMatch;
+    });
+
+    resultCount.textContent = `Showing ${filtered.length} of ${ARCHIVE_DATA.length} records`;
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty-state">No epigraphic records matched your filter. Try clearing the search box or switching tabs.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(item => `
+      <article class="card">
+        <div>
+          <div class="badge-row">
+            <span class="badge">${item.dynasty}</span>
+            <span class="accession">${item.accession}</span>
+          </div>
+          <h2>${item.title}</h2>
+          <div class="plate-slot">
+            <img src="${item.imagePath}" alt="${item.imageCaption}" onerror="this.style.display='none'" />
+            <span>${item.imageCaption}</span>
+          </div>
+          <div class="hieroglyph-box">
+            <span class="${item.isCartouche ? 'cartouche-ring hiero-script' : 'hiero-script'}">${item.hiero}</span>
+            <span class="translit">${item.translit}</span>
+          </div>
+          <p>${item.summary}</p>
+        </div>
+        <div class="meta-footer">
+          <span>${item.location}</span>
+          <button class="detail-btn" onclick="openItemModal('${item.id}')">Inspect</button>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = btn.dataset.cat;
+      renderCards();
+    });
+  });
+
+  searchInput.addEventListener("input", renderCards);
+  dynastyFilter.addEventListener("change", renderCards);
+
+  document.getElementById("closeModalBtn").addEventListener("click", () => detailModal.close());
+  detailModal.addEventListener("click", (e) => {
+    if (e.target === detailModal) detailModal.close();
+  });
+
+  document.getElementById("copyLinkBtn").addEventListener("click", () => {
+    const url = window.location.href;
+    navigator.clipboard?.writeText(url);
+    const btn = document.getElementById("copyLinkBtn");
+    btn.textContent = "URL Copied!";
+    setTimeout(() => btn.textContent = "Copy Share URL", 2000);
+  });
+
+  document.getElementById("embedHelpBtn").addEventListener("click", () => {
+    modalBadge.textContent = "Deployment & Social Media Guide";
+    modalTitle.textContent = "Embed on Facebook & Websites";
+    modalBody.innerHTML = `
+      <p><strong>1. Deploy to Netlify or GitHub Pages:</strong> Upload this <code>index.html</code> file (along with an optional <code>images/</code> folder for your plates) to Netlify Drop or a GitHub Pages repository.</p>
+      <p><strong>2. Share on a Facebook Page:</strong> Paste your live <code>https://</code> Netlify or GitHub Pages URL into a Facebook post. The built-in Open Graph meta tags will generate a rich preview card.</p>
+      <p><strong>3. Embed via Iframe:</strong> Paste this code into any webpage or Facebook custom tab app:</p>
+      <code class="embed-snippet">&lt;iframe src="https://YOUR-SITE.netlify.app/index.html" width="100%" height="820" style="border:none;border-radius:8px;" loading="lazy"&gt;&lt;/iframe&gt;</code>
+    `;
+    detailModal.showModal();
+  });
+
+  renderCards();
+</script>
+</body>
+</html>
